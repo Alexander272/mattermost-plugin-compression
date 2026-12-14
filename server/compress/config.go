@@ -9,12 +9,17 @@ type Config struct {
 	JpegQuality            int  `json:"JpegQuality"`
 	MaxConcurrentImageJobs int  `json:"MaxConcurrentImageJobs"`
 
-	// ConvertOpaquePNGToJPEG converts PNG files without an alpha
-	// channel to JPEG (extension becomes .jpg). Default false.
-	ConvertOpaquePNGToJPEG bool `json:"ConvertOpaquePNGToJPEG"`
-	// ExcludedChannelIDs is a comma-separated list of channel IDs
-	// whose uploads are skipped entirely.
-	ExcludedChannelIDs string `json:"ExcludedChannelIDs"`
+	ConvertOpaquePNGToJPEG bool   `json:"ConvertOpaquePNGToJPEG"`
+	ExcludedChannelIDs     string `json:"ExcludedChannelIDs"`
+
+	EnableVideoCompression bool   `json:"EnableVideoCompression"`
+	MaxVideoHeight         int    `json:"MaxVideoHeight"`
+	VideoCodec             string `json:"VideoCodec"`
+	VideoCRF               int    `json:"VideoCRF"`
+	AudioBitrateKbps       int    `json:"AudioBitrateKbps"`
+	VideoTimeoutSeconds    int    `json:"VideoTimeoutSeconds"`
+	MaxVideoSizeMB         int    `json:"MaxVideoSizeMB"`
+	MaxConcurrentVideoJobs int    `json:"MaxConcurrentVideoJobs"`
 }
 
 // DefaultConfig returns the default settings.
@@ -25,8 +30,18 @@ func DefaultConfig() Config {
 		MaxEdgeLength:          2560,
 		JpegQuality:            85,
 		MaxConcurrentImageJobs: 4,
+
 		ConvertOpaquePNGToJPEG: false,
 		ExcludedChannelIDs:     "",
+
+		EnableVideoCompression: true,
+		MaxVideoHeight:         1080,
+		VideoCodec:             "h264",
+		VideoCRF:               23,
+		AudioBitrateKbps:       128,
+		VideoTimeoutSeconds:    240,
+		MaxVideoSizeMB:         2048,
+		MaxConcurrentVideoJobs: 1,
 	}
 }
 
@@ -46,6 +61,29 @@ func NormalizeConfig(cfg Config) Config {
 	}
 	if cfg.MaxConcurrentImageJobs < 1 || cfg.MaxConcurrentImageJobs > 256 {
 		cfg.MaxConcurrentImageJobs = DefaultConfig().MaxConcurrentImageJobs
+	}
+	if cfg.MaxVideoHeight < 240 || cfg.MaxVideoHeight > 4320 {
+		cfg.MaxVideoHeight = DefaultConfig().MaxVideoHeight
+	}
+	switch cfg.VideoCodec {
+	case "h264", "h265", "av1":
+	default:
+		cfg.VideoCodec = DefaultConfig().VideoCodec
+	}
+	if cfg.VideoCRF < 0 || cfg.VideoCRF > 51 {
+		cfg.VideoCRF = DefaultConfig().VideoCRF
+	}
+	if cfg.AudioBitrateKbps < 8 || cfg.AudioBitrateKbps > 512 {
+		cfg.AudioBitrateKbps = DefaultConfig().AudioBitrateKbps
+	}
+	if cfg.VideoTimeoutSeconds < 10 || cfg.VideoTimeoutSeconds > 86400 {
+		cfg.VideoTimeoutSeconds = DefaultConfig().VideoTimeoutSeconds
+	}
+	if cfg.MaxVideoSizeMB < 1 || cfg.MaxVideoSizeMB > 100000 {
+		cfg.MaxVideoSizeMB = DefaultConfig().MaxVideoSizeMB
+	}
+	if cfg.MaxConcurrentVideoJobs < 1 || cfg.MaxConcurrentVideoJobs > 64 {
+		cfg.MaxConcurrentVideoJobs = DefaultConfig().MaxConcurrentVideoJobs
 	}
 	return cfg
 }

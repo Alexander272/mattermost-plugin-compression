@@ -72,6 +72,90 @@
             "help_text": "Comma-separated channel IDs whose uploads are skipped entirely."
           }
         ]
+      },
+      {
+        "key": "video",
+        "title": "Video",
+        "subtitle": "Converting videos — needs ffmpeg",
+        "settings": [
+          {
+            "key": "EnableVideoCompression",
+            "display_name": "Compress videos",
+            "type": "bool",
+            "default": true,
+            "help_text": "Converts videos as they are uploaded, so the smaller version is what reaches the server. Needs ffmpeg installed. If a conversion fails, the upload is refused rather than stored unconverted. Off means every video is stored exactly as sent.",
+            "placeholder": ""
+          },
+          {
+            "key": "MaxVideoHeight",
+            "display_name": "Largest video height (pixels)",
+            "type": "number",
+            "default": 1080,
+            "placeholder": "1080",
+            "help_text": "Taller videos are scaled down to this height; the aspect ratio is kept. 1080 is full HD and suits normal viewing. Allowed: 240–4320."
+          },
+          {
+            "key": "VideoCodec",
+            "display_name": "Video format",
+            "type": "radio",
+            "default": "h264",
+            "options": [
+              {
+                "display_name": "H.264 in MP4 — plays on every device (recommended)",
+                "value": "h264"
+              },
+              {
+                "display_name": "H.265 in MP4 — about 30% smaller, but not every device plays it",
+                "value": "h265"
+              },
+              {
+                "display_name": "AV1 in WebM — the smallest files, but only recent devices play them",
+                "value": "av1"
+              }
+            ],
+            "help_text": "**H.264** plays everywhere. **H.265** is about a third smaller, but does not play in Firefox or on most smart TVs. **AV1** is smallest, but does not play on iPhone before iOS 17."
+          },
+          {
+            "key": "VideoCRF",
+            "display_name": "Video quality",
+            "type": "number",
+            "default": 23,
+            "placeholder": "23",
+            "help_text": "Picture quality of the converted video. Lower means better quality and larger files, higher means smaller and softer. 23 is a good balance. Allowed: 0–51."
+          },
+          {
+            "key": "AudioBitrateKbps",
+            "display_name": "Sound quality (bitrate)",
+            "type": "number",
+            "default": 128,
+            "placeholder": "128",
+            "help_text": "Sound quality of the converted video. 128 is fine for speech and music; below 64 speech starts to sound thin. Allowed: 8–512."
+          },
+          {
+            "key": "VideoTimeoutSeconds",
+            "display_name": "Give up converting after (seconds)",
+            "type": "number",
+            "default": 240,
+            "placeholder": "240",
+            "help_text": "A conversion running longer than this is abandoned and the video is stored exactly as sent. Allowed: 10–86400."
+          },
+          {
+            "key": "MaxVideoSizeMB",
+            "display_name": "Do not convert videos larger than (MB)",
+            "type": "number",
+            "default": 2048,
+            "placeholder": "2048",
+            "help_text": "Videos above this size are stored as sent without being converted. Allowed: 1–100000."
+          },
+          {
+            "key": "MaxConcurrentVideoJobs",
+            "display_name": "Convert this many videos at the same time",
+            "type": "number",
+            "default": 1,
+            "placeholder": "1",
+            "help_text": "How many videos convert at once. One video already uses every processor core, so 1 is recommended. Above the limit, videos are stored as sent. Allowed: 1–64."
+          }
+        ]
       }
     ]
   },

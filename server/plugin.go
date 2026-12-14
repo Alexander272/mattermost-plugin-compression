@@ -13,6 +13,7 @@ import (
 	"github.com/mattermost/mattermost/server/public/model"
 	"github.com/mattermost/mattermost/server/public/plugin"
 	"github.com/sechexx/mattermost-plugin-compression/server/compress"
+	"github.com/sechexx/mattermost-plugin-compression/server/video"
 )
 
 const (
@@ -170,37 +171,69 @@ func (p *Plugin) FileWillBeUploaded(c *plugin.Context, info *model.FileInfo, fil
 	}
 
 	cfg := p.effectiveConfig()
-	if !cfg.EnableImageCompression {
-		return nil, ""
-	}
 
 	if excluded := excludedChannelSet(cfg); excluded[info.ChannelId] {
 		return nil, ""
 	}
 
 	ext := fileExtension(info.Name)
-	if !compress.SupportedExtension(ext) {
+	isImage := compress.SupportedExtension(ext)
+	isVideo := video.SupportedExtension(ext)
+	if !isImage && !isVideo {
 		return nil, ""
 	}
 
-	if int64(len(data)) < int64(cfg.MinSizeToProcessKB)*1024 {
-		return nil, ""
+	if isImage {
+		if !cfg.EnableImageCompression {
+			return nil, ""
+		}
+		if int64(len(data)) < int64(cfg.MinSizeToProcessKB)*1024 {
+			return nil, ""
+		}
+	} else {
+		if !cfg.EnableVideoCompression {
+			return nil, ""
+		}
 	}
 
 	// Limit concurrency: if all slots are busy, keep the original.
-	concurrencyLimit = int64(cfg.MaxConcurrentImageJobs)
+	if isVideo {
+		concurrencyLimit = int64(cfg.MaxConcurrentVideoJobs)
+	} else {
+		concurrencyLimit = int64(cfg.MaxConcurrentImageJobs)
+	}
 	if !tryAcquireSlot() {
 		return nil, ""
 	}
 	defer releaseSlot()
 
+	// Video conversions use their own, longer deadline.
+	deadline := processingTimeout
+	if isVideo && cfg.VideoTimeoutSeconds > 0 {
+		deadline = time.Duration(cfg.VideoTimeoutSeconds) * time.Second
+	}
+
 	type outcome struct {
 		data     []byte
 		ext      string
 		modified bool
+		reject   string
 	}
 	done := make(chan outcome, 1)
 	go func() {
+		if isVideo {
+			out, outExt, _, err := video.Process(data, cfg)
+			if err != nil {
+				done <- outcome{reject: err.Error()}
+				return
+			}
+			if out == nil {
+				done <- outcome{}
+				return
+			}
+			done <- outcome{data: out, ext: outExt, modified: true}
+			return
+		}
 		out, outExt, ok := compress.Process(data, ext, cfg)
 		if !ok {
 			done <- outcome{}
@@ -211,6 +244,9 @@ func (p *Plugin) FileWillBeUploaded(c *plugin.Context, info *model.FileInfo, fil
 
 	select {
 	case o := <-done:
+		if o.reject != "" {
+			return nil, o.reject
+		}
 		if !o.modified {
 			return nil, ""
 		}
@@ -224,7 +260,7 @@ func (p *Plugin) FileWillBeUploaded(c *plugin.Context, info *model.FileInfo, fil
 		p.logCompression(info.Name, len(data), len(o.data))
 		p.recordCompression(int64(len(data)), int64(len(o.data)))
 		return &newInfo, ""
-	case <-time.After(processingTimeout):
+	case <-time.After(deadline):
 		// Timed out: keep the original file untouched.
 		return nil, ""
 	}

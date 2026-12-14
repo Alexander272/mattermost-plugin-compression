@@ -42,6 +42,10 @@ plugin with `mmctl plugin add <archive>`.
 - **Compress this many images at the same time** (4) — maximum number of concurrent compressions; above the limit, files are stored as sent.
 - **Convert PNGs without transparency to JPEG** (off) — opaque PNG screenshots can be stored as JPEG (extension becomes `.jpg`).
 - **Exclude channels (ID via comma)** (empty) — uploads in these channels are skipped entirely.
+- **Compress videos** (on) — re-encodes video uploads via ffmpeg (H.264/H.265/AV1 selection, max height, CRF, audio bitrate).
+- **Largest video height (pixels)** (1080), **Video format** (h264), **Video quality** (23), **Sound quality (bitrate)** (128), **Give up converting after (seconds)** (240), **Do not convert videos larger than (MB)** (2048), **Convert this many videos at the same time** (1).
+
+Video conversion needs `ffmpeg` on the server. If ffmpeg is missing, videos are stored as sent. If a conversion fails, the upload is rejected (unlike images, which never fail an upload).
 
 Invalid values are ignored and replaced by the defaults; a warning naming the setting is written to the server log.
 

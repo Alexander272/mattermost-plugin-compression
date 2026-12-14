@@ -72,6 +72,90 @@
             "help_text": "Список ID каналов через запятую; загрузки в эти каналы пропускаются."
           }
         ]
+      },
+      {
+        "key": "video",
+        "title": "Видео",
+        "subtitle": "Конвертация видео — нужен ffmpeg",
+        "settings": [
+          {
+            "key": "EnableVideoCompression",
+            "display_name": "Compress videos",
+            "type": "bool",
+            "default": true,
+            "help_text": "Конвертирует видео при загрузке, поэтому до сервера доходит уменьшенная версия. Нужен ffmpeg. Если конвертация не удалась, загрузка отклоняется, а не сохраняется как отправленная. Если выключено, видео сохраняются как отправлены.",
+            "placeholder": ""
+          },
+          {
+            "key": "MaxVideoHeight",
+            "display_name": "Largest video height (pixels)",
+            "type": "number",
+            "default": 1080,
+            "placeholder": "1080",
+            "help_text": "Более высокие видео масштабируются до этой высоты; пропорции сохраняются. 1080 — полный HD и подходит для обычного просмотра. Допустимо: 240–4320."
+          },
+          {
+            "key": "VideoCodec",
+            "display_name": "Video format",
+            "type": "radio",
+            "default": "h264",
+            "options": [
+              {
+                "display_name": "H.264 in MP4 — plays on every device (recommended)",
+                "value": "h264"
+              },
+              {
+                "display_name": "H.265 in MP4 — about 30% smaller, but not every device plays it",
+                "value": "h265"
+              },
+              {
+                "display_name": "AV1 in WebM — the smallest files, but only recent devices play them",
+                "value": "av1"
+              }
+            ],
+            "help_text": "**H.264** играет везде. **H.265** примерно на треть меньше, но не играет в Firefox и на многих телевизорах. **AV1** — самый маленький, но не играет на iPhone до iOS 17."
+          },
+          {
+            "key": "VideoCRF",
+            "display_name": "Video quality",
+            "type": "number",
+            "default": 23,
+            "placeholder": "23",
+            "help_text": "Качество картинки конвертированного видео. Ниже — лучше качество и больше размер; выше — меньше и мягче. 23 — хороший компромисс. Допустимо: 0–51."
+          },
+          {
+            "key": "AudioBitrateKbps",
+            "display_name": "Sound quality (bitrate)",
+            "type": "number",
+            "default": 128,
+            "placeholder": "128",
+            "help_text": "Качество звука. 128 нормально для речи и музыки; ниже 64 речь начинает звучать тоньше. Допустимо: 8–512."
+          },
+          {
+            "key": "VideoTimeoutSeconds",
+            "display_name": "Give up converting after (seconds)",
+            "type": "number",
+            "default": 240,
+            "placeholder": "240",
+            "help_text": "Конвертация, которая работает дольше этого, отбрасывается, и видео сохраняется как отправленное. Допустимо: 10–86400."
+          },
+          {
+            "key": "MaxVideoSizeMB",
+            "display_name": "Do not convert videos larger than (MB)",
+            "type": "number",
+            "default": 2048,
+            "placeholder": "2048",
+            "help_text": "Видео больше этого размера сохраняются как отправленные без конвертации. Допустимо: 1–100000."
+          },
+          {
+            "key": "MaxConcurrentVideoJobs",
+            "display_name": "Convert this many videos at the same time",
+            "type": "number",
+            "default": 1,
+            "placeholder": "1",
+            "help_text": "Сколько видео конвертируется одновременно. Одно видео уже использует все ядра процессора, поэтому 1 рекомендуется. При превышении лимита видео сохраняются как отправленные. Допустимо: 1–64."
+          }
+        ]
       }
     ]
   },
