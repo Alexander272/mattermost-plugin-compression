@@ -35,12 +35,15 @@ plugin with `mmctl plugin add <archive>`.
 
 ## Settings
 
-- **Enable image compression** (on) — master switch.
-- **Minimum file size to compress (KB)** (512) — smaller files are stored untouched.
-- **Maximum edge length (pixels)** (2560) — images larger than this are scaled down; smaller images are never enlarged.
-- **JPEG quality (1-100)** (85) — quality for JPEG re-encoding and HEIC→JPEG conversion.
+- **Compress images** (on) — master switch.
+- **Longest edge (pixels)** (2560) — images larger than this are scaled down; smaller images are never enlarged.
+- **Photo quality (JPEG)** (85) — quality for JPEG re-encoding and HEIC→JPEG conversion.
+- **Only compress files above (KB)** (512) — smaller files are stored untouched.
+- **Compress this many images at the same time** (4) — maximum number of concurrent compressions; above the limit, files are stored as sent.
 - **Convert PNGs without transparency to JPEG** (off) — opaque PNG screenshots can be stored as JPEG (extension becomes `.jpg`).
-- **Exclude channels (comma-separated IDs)** (empty) — uploads in these channels are skipped entirely.
+- **Exclude channels (ID via comma)** (empty) — uploads in these channels are skipped entirely.
+
+Invalid values are ignored and replaced by the defaults; a warning naming the setting is written to the server log.
 
 `/compression-stats` (slash command) reports how many files were compressed and how many bytes were saved.
 

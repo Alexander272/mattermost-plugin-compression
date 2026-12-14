@@ -41,7 +41,7 @@ func TestProcessPNGReducesSize(t *testing.T) {
 	}
 	data := src.Bytes()
 
-	cfg := Config{Enabled: true, MinFileSizeKB: 0, MaxEdge: 2560, JPEGQuality: 85}
+	cfg := Config{EnableImageCompression: true, MinSizeToProcessKB: 0, MaxEdgeLength: 2560, JpegQuality: 85}
 	out, outExt, ok := Process(data, "png", cfg)
 	if !ok {
 		t.Fatal("expected PNG to be processed")
@@ -62,7 +62,7 @@ func TestProcessJPEGReducesSize(t *testing.T) {
 	}
 	data := src.Bytes()
 
-	cfg := Config{Enabled: true, MinFileSizeKB: 0, MaxEdge: 0, JPEGQuality: 85}
+	cfg := Config{EnableImageCompression: true, MinSizeToProcessKB: 0, MaxEdgeLength: 0, JpegQuality: 85}
 	out, outExt, ok := Process(data, "jpg", cfg)
 	if !ok {
 		t.Fatal("expected JPEG to be processed")
@@ -100,7 +100,7 @@ func TestProcessOpaquePNGToJPEG(t *testing.T) {
 	}
 	data := src.Bytes()
 
-	cfg := Config{Enabled: true, MinFileSizeKB: 0, MaxEdge: 0, JPEGQuality: 85, ConvertOpaquePNGToJPEG: true}
+	cfg := Config{EnableImageCompression: true, MinSizeToProcessKB: 0, MaxEdgeLength: 0, JpegQuality: 85, ConvertOpaquePNGToJPEG: true}
 	out, outExt, ok := Process(data, "png", cfg)
 	if !ok {
 		t.Fatal("expected opaque PNG to be converted to JPEG")

@@ -72,7 +72,7 @@ func TestFileWillBeUploadedSkipsSmallFile(t *testing.T) {
 
 func TestFileWillBeUploadedSkipsExcludedChannel(t *testing.T) {
 	p := &Plugin{}
-	p.settings = compress.Config{Enabled: true, MinFileSizeKB: 0, ExcludedChannelIDs: "chan1, chan2"}
+	p.settings = compress.Config{EnableImageCompression: true, MinSizeToProcessKB: 0, ExcludedChannelIDs: "chan1, chan2"}
 	p.settingsLoaded = true
 	info := &model.FileInfo{Name: "photo.png", ChannelId: "chan1"}
 	var out bytes.Buffer

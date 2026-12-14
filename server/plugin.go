@@ -7,6 +7,7 @@ import (
 	"mime"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/mattermost/mattermost/server/public/model"
@@ -23,17 +24,32 @@ const (
 	// maxUploadBytes caps how much of an uploaded file is read.
 	maxUploadBytes = 100 << 20 // 100 MB
 
-	// maxConcurrentCompressions limits how many files are compressed at
-	// the same time. Each HEIC decode spins up a WASM engine that is
-	// memory/CPU hungry, so without a bound many simultaneous uploads
-	// (e.g. 30 heavy HEIC files) can exhaust the container.
-	maxConcurrentCompressions = 2
 )
 
-// compressionSem is the semaphore limiting concurrent compress.Process
-// runs. It is package-level so that concurrent hook invocations do not
-// race on plugin field access.
-var compressionSem = make(chan struct{}, maxConcurrentCompressions)
+// Concurrency limiting for compress.Process runs. Each HEIC decode
+// spins up a WASM engine that is memory/CPU hungry, so without a bound
+// many simultaneous uploads (e.g. 30 heavy HEIC files) can exhaust
+// the container.
+var (
+	concurrencyRunning int64
+	concurrencyLimit   int64 = 4
+)
+
+func tryAcquireSlot() bool {
+	for {
+		cur := atomic.LoadInt64(&concurrencyRunning)
+		if cur >= concurrencyLimit {
+			return false
+		}
+		if atomic.CompareAndSwapInt64(&concurrencyRunning, cur, cur+1) {
+			return true
+		}
+	}
+}
+
+func releaseSlot() {
+	atomic.AddInt64(&concurrencyRunning, -1)
+}
 
 // Plugin is the compression plugin. It implements the hooks it needs;
 // all other hooks fall back to the defaults provided by the embedded
@@ -86,7 +102,9 @@ func (p *Plugin) loadSettings() error {
 }
 
 // effectiveConfig returns the settings, loading them from the plugin
-// configuration when possible. Falls back to defaults.
+// configuration when possible. Values are normalized to the supported
+// ranges; invalid values are replaced by the defaults and a warning
+// naming the setting goes to the server log.
 func (p *Plugin) effectiveConfig() compress.Config {
 	if !p.settingsLoaded {
 		cfg := compress.DefaultConfig()
@@ -95,11 +113,37 @@ func (p *Plugin) effectiveConfig() compress.Config {
 				return compress.DefaultConfig()
 			}
 		}
+		cfg = compress.NormalizeConfig(cfg)
 		p.settings = cfg
 		p.settingsLoaded = true
-		return cfg
 	}
-	return p.settings
+	cfg := compress.NormalizeConfig(p.settings)
+	p.warnConfigValues(cfg)
+	return cfg
+}
+
+// warnConfigValues logs which settings had to be replaced by defaults.
+func (p *Plugin) warnConfigValues(cfg compress.Config) {
+	def := compress.DefaultConfig()
+	if cfg.MaxEdgeLength != def.MaxEdgeLength {
+		p.apiLogDebug(fmt.Sprintf("Invalid MaxEdgeLength, using default %d", def.MaxEdgeLength))
+	}
+	if cfg.JpegQuality != def.JpegQuality {
+		p.apiLogDebug(fmt.Sprintf("Invalid JpegQuality, using default %d", def.JpegQuality))
+	}
+	if cfg.MinSizeToProcessKB != def.MinSizeToProcessKB {
+		p.apiLogDebug(fmt.Sprintf("Invalid MinSizeToProcessKB, using default %d", def.MinSizeToProcessKB))
+	}
+	if cfg.MaxConcurrentImageJobs != def.MaxConcurrentImageJobs {
+		p.apiLogDebug(fmt.Sprintf("Invalid MaxConcurrentImageJobs, using default %d", def.MaxConcurrentImageJobs))
+	}
+}
+
+func (p *Plugin) apiLogDebug(msg string) {
+	if p.API == nil {
+		return
+	}
+	p.API.LogDebug(msg)
 }
 
 // excludedChannelSet parses the comma-separated ExcludedChannelIDs list.
@@ -126,7 +170,7 @@ func (p *Plugin) FileWillBeUploaded(c *plugin.Context, info *model.FileInfo, fil
 	}
 
 	cfg := p.effectiveConfig()
-	if !cfg.Enabled {
+	if !cfg.EnableImageCompression {
 		return nil, ""
 	}
 
@@ -139,18 +183,16 @@ func (p *Plugin) FileWillBeUploaded(c *plugin.Context, info *model.FileInfo, fil
 		return nil, ""
 	}
 
-	if int64(len(data)) < int64(cfg.MinFileSizeKB)*1024 {
+	if int64(len(data)) < int64(cfg.MinSizeToProcessKB)*1024 {
 		return nil, ""
 	}
 
-	// Limit concurrency: if all compression slots are busy, keep the
-	// original file untouched.
-	select {
-	case compressionSem <- struct{}{}:
-		defer func() { <-compressionSem }()
-	default:
+	// Limit concurrency: if all slots are busy, keep the original.
+	concurrencyLimit = int64(cfg.MaxConcurrentImageJobs)
+	if !tryAcquireSlot() {
 		return nil, ""
 	}
+	defer releaseSlot()
 
 	type outcome struct {
 		data     []byte

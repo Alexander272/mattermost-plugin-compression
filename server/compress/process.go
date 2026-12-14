@@ -62,13 +62,13 @@ func Process(data []byte, ext string, cfg Config) (out []byte, outExt string, ok
 	}
 
 	// Scale down if the image is larger than MaxEdge.
-	if cfg.MaxEdge > 0 {
+	if cfg.MaxEdgeLength > 0 {
 		m := b.Dx()
 		if b.Dy() > m {
 			m = b.Dy()
 		}
-		if m > cfg.MaxEdge {
-			scale := float64(cfg.MaxEdge) / float64(m)
+		if m > cfg.MaxEdgeLength {
+			scale := float64(cfg.MaxEdgeLength) / float64(m)
 			nw := int(math.Max(1, math.Round(float64(b.Dx())*scale)))
 			nh := int(math.Max(1, math.Round(float64(b.Dy())*scale)))
 			img = imaging.Resize(img, nw, nh, imaging.Lanczos)
@@ -83,7 +83,7 @@ func Process(data []byte, ext string, cfg Config) (out []byte, outExt string, ok
 		useJPEG = true
 	}
 	if useJPEG {
-		q := cfg.JPEGQuality
+		q := cfg.JpegQuality
 		if q < 1 {
 			q = 1
 		}
