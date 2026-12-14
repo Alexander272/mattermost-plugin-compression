@@ -1,0 +1,62 @@
+{
+  "id": "compression",
+  "name": "Compression",
+  "description": "Compresses images on upload: JPEG/PNG are re-encoded (EXIF orientation is applied), HEIC/HEIF are converted to JPEG. Files that cannot be processed or would not get smaller are left untouched.",
+  "version": "1.0.0",
+  "homepage_url": "https://github.com/sechexx/mattermost-plugin-compression",
+  "support_url": "https://github.com/sechexx/mattermost-plugin-compression/issues",
+  "min_server_version": "5.2.0",
+  "settings_schema": {
+    "header": "Compression",
+    "settings": [
+      {
+        "key": "EnableCompression",
+        "display_name": "Enable image compression",
+        "type": "bool",
+        "default": true,
+        "help_text": "When enabled, images (JPEG, PNG, HEIC, HEIF) are processed on upload. Files that cannot be processed or would not get smaller are stored unchanged."
+      },
+      {
+        "key": "MinFileSizeKB",
+        "display_name": "Minimum file size to compress (KB)",
+        "type": "number",
+        "default": 512,
+        "help_text": "Images smaller than this are stored untouched: re-encoding them would only grow them."
+      },
+      {
+        "key": "MaxEdge",
+        "display_name": "Maximum edge length (pixels)",
+        "type": "number",
+        "default": 2560,
+        "help_text": "Images larger than this are scaled down so that neither side exceeds it. Smaller images are never enlarged."
+      },
+      {
+        "key": "JPEGQuality",
+        "display_name": "JPEG quality (1-100)",
+        "type": "number",
+        "default": 85,
+        "help_text": "Quality used when re-encoding JPEG and HEIC files as JPEG."
+      },
+      {
+        "key": "ConvertOpaquePNGToJPEG",
+        "display_name": "Convert PNGs without transparency to JPEG",
+        "type": "bool",
+        "default": false,
+        "help_text": "When enabled, PNG files without an alpha channel (no transparent pixels) are converted to JPEG. The file extension changes to .jpg."
+      },
+      {
+        "key": "ExcludedChannelIDs",
+        "display_name": "Exclude channels (comma-separated IDs)",
+        "type": "text",
+        "default": "",
+        "help_text": "Comma-separated channel IDs whose uploads are skipped entirely."
+      }
+    ]
+  },
+  "server": {
+    "executables": {
+      "linux-amd64": "server/dist/plugin-linux-amd64",
+      "linux-arm64": "server/dist/plugin-linux-arm64"
+    }
+  }
+}

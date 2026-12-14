@@ -1,0 +1,62 @@
+{
+  "id": "compression",
+  "name": "Сжатие",
+  "description": "Сжимает изображения при загрузке: JPEG/PNG пересжимаются (EXIF-ориентация применяется), HEIC/HEIF конвертируются в JPEG. Файлы, которые нельзя обработать или из которых не получится уменьшить размер, сохраняются без изменений.",
+  "version": "1.0.0",
+  "homepage_url": "https://github.com/sechexx/mattermost-plugin-compression",
+  "support_url": "https://github.com/sechexx/mattermost-plugin-compression/issues",
+  "min_server_version": "5.2.0",
+  "settings_schema": {
+    "header": "Сжатие",
+    "settings": [
+      {
+        "key": "EnableCompression",
+        "display_name": "Включить сжатие изображений",
+        "type": "bool",
+        "default": true,
+        "help_text": "Если включено, изображения (JPEG, PNG, HEIC, HEIF) обрабатываются при загрузке. Файлы, которые нельзя обработать или из которых не получится уменьшить размер, сохраняются без изменений."
+      },
+      {
+        "key": "MinFileSizeKB",
+        "display_name": "Минимальный размер файла для сжатия (KB)",
+        "type": "number",
+        "default": 512,
+        "help_text": "Изображения меньше этого размера не трогаются: перепаковка только увеличила бы их вес."
+      },
+      {
+        "key": "MaxEdge",
+        "display_name": "Максимальная длина стороны (пиксели)",
+        "type": "number",
+        "default": 2560,
+        "help_text": "Изображения больше этого размера масштабируются так, чтобы ни одна сторона не превышала его. Уменьшенные изображения не увеличиваются."
+      },
+      {
+        "key": "JPEGQuality",
+        "display_name": "Качество JPEG (1-100)",
+        "type": "number",
+        "default": 85,
+        "help_text": "Качество при перезакодировке JPEG и конвертации HEIC в JPEG."
+      },
+      {
+        "key": "ConvertOpaquePNGToJPEG",
+        "display_name": "Превращать PNG без прозрачности в JPEG",
+        "type": "bool",
+        "default": false,
+        "help_text": "Если включено, PNG-файлы без альфа-канала (прозрачных пикселей нет) конвертируются в JPEG. Расширение файла меняется на .jpg."
+      },
+      {
+        "key": "ExcludedChannelIDs",
+        "display_name": "Исключить каналы (ID через запятую)",
+        "type": "text",
+        "default": "",
+        "help_text": "Записать через запятую ID каналов, загрузки в которые пропускаются без обработки."
+      }
+    ]
+  },
+  "server": {
+    "executables": {
+      "linux-amd64": "server/dist/plugin-linux-amd64",
+      "linux-arm64": "server/dist/plugin-linux-arm64"
+    }
+  }
+}

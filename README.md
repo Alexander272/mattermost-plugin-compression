@@ -1,0 +1,51 @@
+# mattermost-plugin-compression
+
+A Mattermost plugin that compresses images on upload, using the
+`FileWillBeUploaded` hook: the file never reaches the file store in a
+half-processed state.
+
+Supported input formats:
+
+- JPEG, PNG, WebP — decoded with `github.com/disintegration/imaging`
+  using `imaging.AutoOrientation(true)`, so EXIF orientation is applied
+  to the pixels. PNG files are re-encoded without loss (with
+  `png.BestCompression`), JPEG files are re-encoded with the configured
+  quality.
+- HEIC, HEIF (iPhone and modern Android) — decoded with
+  `github.com/gen2brain/heic` (pure Go, no CGO), then converted to JPEG.
+  If the library is missing or the file cannot be decoded, the original
+  is kept.
+
+Files that are not supported, too small (below the configured minimum
+size), or whose compressed version would not be smaller than the
+original are stored unchanged. Each compression is bounded by a 5
+second timeout; on timeout the original is kept, so uploads on slow
+mobile connections are not aborted.
+
+## Build size
+
+The plugin binary embeds the pure-Go WASM runtime of
+`github.com/gen2brain/heic`, so the built bundle (`dist/<id>/plugin-*.tar.gz`
+from `make package`) is large: each architecture binary is roughly 30 MB,
+so the two-architecture bundle is roughly 60 MB. If the System Console
+refuses to upload the plugin archive with `413 Request Entity Too Large`,
+raise the limit for the server/web server (e.g. `client_max_body_size` in
+Nginx, or the plugin upload limit in the System Console) or install the
+plugin with `mmctl plugin add <archive>`.
+
+## Settings
+
+- **Enable image compression** (on) — master switch.
+- **Minimum file size to compress (KB)** (512) — smaller files are stored untouched.
+- **Maximum edge length (pixels)** (2560) — images larger than this are scaled down; smaller images are never enlarged.
+- **JPEG quality (1-100)** (85) — quality for JPEG re-encoding and HEIC→JPEG conversion.
+- **Convert PNGs without transparency to JPEG** (off) — opaque PNG screenshots can be stored as JPEG (extension becomes `.jpg`).
+- **Exclude channels (comma-separated IDs)** (empty) — uploads in these channels are skipped entirely.
+
+`/compression-stats` (slash command) reports how many files were compressed and how many bytes were saved.
+
+## Privacy
+
+Re-encoding always drops EXIF metadata: JPEG and PNG outputs are produced by
+the Go imaging encoders, and the HEIC path converts to JPEG, so EXIF tags
+(including GPS coordinates, device model and capture time) are removed.
