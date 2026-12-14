@@ -89,7 +89,7 @@ func (p *Plugin) OnActivate() error {
 	}
 	return p.API.RegisterCommand(&model.Command{
 		Trigger:      "compression-stats",
-		DisplayName:  "Compression stats",
+		DisplayName:  currentMessages().commandDisplayName,
 		AutoComplete: false,
 	})
 }
@@ -344,15 +344,16 @@ func (p *Plugin) recordCompression(originalSize, compressedSize int64) {
 	}
 }
 
-// statsSummary returns a human-readable summary of the stats.
-func (p *Plugin) statsSummary() string {
+// statsSummary returns a human-readable summary of the stats in the
+// given language.
+func (p *Plugin) statsSummary(m messages) string {
 	s := compressionStats{}
 	if p.API != nil {
 		if data, appErr := p.API.KVGet(compressionStatsKey); appErr == nil && len(data) > 0 {
 			_ = json.Unmarshal(data, &s)
 		}
 	}
-	return fmt.Sprintf("Compression stats: %d files compressed, %d bytes saved.", s.Compressed, s.SavedBytes)
+	return m.statsSummary(s.Compressed, s.SavedBytes)
 }
 
 // ExecuteCommand handles plugin slash commands.
@@ -361,7 +362,7 @@ func (p *Plugin) ExecuteCommand(c *plugin.Context, args *model.CommandArgs) (*mo
 	case "compression-stats":
 		return &model.CommandResponse{
 			ResponseType: "text",
-			Text:         p.statsSummary(),
+			Text:         p.statsSummary(p.messagesForUser(args.UserId)),
 			Username:     "compression",
 		}, nil
 	}

@@ -22,16 +22,40 @@ original are stored unchanged. Each compression is bounded by a 5
 second timeout; on timeout the original is kept, so uploads on slow
 mobile connections are not aborted.
 
+## Building
+
+Mattermost does not localize `plugin.json`: the plugin name, description
+and the settings shown in the System Console are taken verbatim from
+the manifest baked into the bundle. Settings therefore cannot be made
+multilingual in a single archive, so `make package` builds two of them:
+
+- `compression-RUS-<version>.tar.gz` — `plugin.rus.json`, fallback
+  language `ru`
+- `compression-ENG-<version>.tar.gz` — `plugin.json`, fallback
+  language `en`
+
+The packages differ only in the manifest language and in the baked
+fallback language for global strings (the `/compression-stats` command
+name). The command response itself is localized from each user's
+Mattermost locale (en/ru) at runtime in both packages.
+
+`make build` builds a single bundle directory (`dist/compression/`)
+with the default Russian manifest; use `make package-language` with
+`LANGUAGE=`, `PACKAGE=` and `MANIFEST=` to pack one language.
+
 ## Build size
 
 The plugin binary embeds the pure-Go WASM runtime of
-`github.com/gen2brain/heic`, so the built bundle (`dist/<id>/plugin-*.tar.gz`
-from `make package`) is large: each architecture binary is roughly 30 MB,
-so the two-architecture bundle is roughly 60 MB. If the System Console
-refuses to upload the plugin archive with `413 Request Entity Too Large`,
-raise the limit for the server/web server (e.g. `client_max_body_size` in
-Nginx, or the plugin upload limit in the System Console) or install the
-plugin with `mmctl plugin add <archive>`.
+`github.com/gen2brain/heic`, so each language bundle
+(`dist/compression-RUS-<version>.tar.gz` /
+`dist/compression-ENG-<version>.tar.gz` from `make package`) is large:
+each stripped architecture binary is roughly 22 MB (about 43 MB of
+binaries per bundle, ~16 MB as a `.tar.gz`). If the System Console
+refuses to upload the plugin archive with `413 Request Entity Too
+Large`, raise the limit for the server/web server (e.g.
+`client_max_body_size` in Nginx, or the plugin upload limit in the
+System Console) or install the plugin with `mmctl plugin add
+<archive>`.
 
 ## Settings
 
