@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"io"
 	"mime"
+	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -35,6 +37,20 @@ var (
 	concurrencyRunning int64
 	concurrencyLimit   int64 = 4
 )
+
+// ffmpegAvailable reports (cached) whether the ffmpeg binary is on PATH.
+var (
+	ffmpegOnce    sync.Once
+	ffmpegPresent bool
+)
+
+func ffmpegAvailable() bool {
+	ffmpegOnce.Do(func() {
+		_, err := exec.LookPath("ffmpeg")
+		ffmpegPresent = err == nil
+	})
+	return ffmpegPresent
+}
 
 func tryAcquireSlot() bool {
 	for {
@@ -192,6 +208,10 @@ func (p *Plugin) FileWillBeUploaded(c *plugin.Context, info *model.FileInfo, fil
 		}
 	} else {
 		if !cfg.EnableVideoCompression {
+			return nil, ""
+		}
+		if !ffmpegAvailable() {
+			// Without ffmpeg, videos are stored as sent.
 			return nil, ""
 		}
 	}

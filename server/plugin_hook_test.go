@@ -84,3 +84,18 @@ func TestFileWillBeUploadedSkipsExcludedChannel(t *testing.T) {
 		t.Errorf("expected no output, got %d bytes", out.Len())
 	}
 }
+
+func TestFileWillBeUploadedSkipsVideoWhenDisabled(t *testing.T) {
+	p := &Plugin{}
+	p.settings = compress.Config{EnableImageCompression: false, EnableVideoCompression: false}
+	p.settingsLoaded = true
+	info := &model.FileInfo{Name: "clip.mp4"}
+	var out bytes.Buffer
+	newInfo, replacement := p.FileWillBeUploaded(nil, info, bytes.NewReader([]byte("fakevideo")), &out)
+	if newInfo != nil || replacement != "" {
+		t.Errorf("expected file to be skipped, got info=%v replacement=%q", newInfo, replacement)
+	}
+	if out.Len() != 0 {
+		t.Errorf("expected no output, got %d bytes", out.Len())
+	}
+}
