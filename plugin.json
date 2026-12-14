@@ -3,8 +3,8 @@
   "name": "Compression",
   "description": "Compresses images on upload: JPEG/PNG are re-encoded (EXIF orientation is applied), HEIC/HEIF are converted to JPEG. Files that cannot be processed or would not get smaller are left untouched.",
   "version": "1.0.0",
-  "homepage_url": "https://github.com/sechexx/mattermost-plugin-compression",
-  "support_url": "https://github.com/sechexx/mattermost-plugin-compression/issues",
+  "homepage_url": "https://github.com/Alexander272/mattermost-plugin-compression",
+  "support_url": "https://github.com/Alexander272/mattermost-plugin-compression/issues",
   "min_server_version": "5.2.0",
   "settings_schema": {
     "header": "Compression",

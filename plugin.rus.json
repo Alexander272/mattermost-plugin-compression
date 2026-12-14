@@ -3,8 +3,8 @@
   "name": "Сжатие",
   "description": "Сжимает изображения при загрузке: JPEG/PNG пересжимаются (EXIF-ориентация применяется), HEIC/HEIF конвертируются в JPEG. Файлы, которые нельзя обработать или из которых не получится уменьшить размер, сохраняются без изменений.",
   "version": "1.0.0",
-  "homepage_url": "https://github.com/sechexx/mattermost-plugin-compression",
-  "support_url": "https://github.com/sechexx/mattermost-plugin-compression/issues",
+  "homepage_url": "https://github.com/Alexander272/mattermost-plugin-compression",
+  "support_url": "https://github.com/Alexander272/mattermost-plugin-compression/issues",
   "min_server_version": "5.2.0",
   "settings_schema": {
     "header": "Сжатие",
